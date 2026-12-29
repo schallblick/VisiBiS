@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Platforms>x64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compile pure model and parser sources directly so unit tests run without requiring the FFXIV/Dalamud host runtime -->
+    <Compile Include="..\VisiBiS\Models\JobInfo.cs" Link="Models\JobInfo.cs" />
+    <Compile Include="..\VisiBiS\Models\GearSlot.cs" Link="Models\GearSlot.cs" />
+    <Compile Include="..\VisiBiS\Models\BisModels.cs" Link="Models\BisModels.cs" />
+    <Compile Include="..\VisiBiS\Models\InventoryStatus.cs" Link="Models\InventoryStatus.cs" />
+    <Compile Include="..\VisiBiS\Models\UpgradeModels.cs" Link="Models\UpgradeModels.cs" />
+    <Compile Include="..\VisiBiS\Services\BisLinkParser.cs" Link="Services\BisLinkParser.cs" />
+    <Compile Include="..\VisiBiS\Services\XivGearParser.cs" Link="Services\XivGearParser.cs" />
+    <Compile Include="..\VisiBiS\Services\EtroParser.cs" Link="Services\EtroParser.cs" />
+    <Compile Include="..\VisiBiS\Services\BalanceScraper.cs" Link="Services\BalanceScraper.cs" />
+    <Compile Include="..\VisiBiS\Services\MeldSlotEvaluator.cs" Link="Services\MeldSlotEvaluator.cs" />
+    <Compile Include="..\VisiBiS\Services\ShoppingListExporter.cs" Link="Services\ShoppingListExporter.cs" />
+    <Compile Include="..\VisiBiS\Services\UpgradePriorityCalculator.cs" Link="Services\UpgradePriorityCalculator.cs" />
+  </ItemGroup>
+</Project>

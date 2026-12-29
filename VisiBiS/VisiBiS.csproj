@@ -1,0 +1,20 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Authors>VisiBiS Contributors</Authors>
+    <Company></Company>
+    <Version>1.0.0.0</Version>
+    <Description>In-game Best-in-Slot (BiS) gearset browser for Final Fantasy XIV supporting The Balance, XIVGear, and Etro with live inventory tracking and materia summaries.</Description>
+    <Copyright></Copyright>
+    <PackageProjectUrl>https://github.com/visibis/visibis</PackageProjectUrl>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Platforms>x64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+</Project>
