@@ -32,9 +32,19 @@ An in-game **Final Fantasy XIV** [Dalamud](https://dalamud.dev/) plugin (API 15 
 - **Zero main-thread blocking**: All HTTP requests and parsing execute asynchronously off the framework thread with polite `User-Agent`, concurrency limiting, and local disk caching (configurable TTL, default 12 hours, with graceful stale-cache offline fallback).
 - **Privacy first**: No telemetry or character data is ever sent over the network; inventory comparison runs 100% locally.
 
+## Installing in Dalamud (Custom Plugin Repository)
+
+1. In FFXIV, open `/xlsettings` → **Experimental** → **Custom Plugin Repositories**.
+2. Add the shared custom repository URL (includes both **VisiBiS** and **VisiGate**):
+   ```
+   https://raw.githubusercontent.com/schallblick/DalamudPlugins/main/pluginmaster.json
+   ```
+3. Click **+** and **Save**, then open `/xlplugins` and install **VisiBiS** (and optionally **VisiGate**).
+   - Enable **"Get plugin testing builds"** on VisiBiS in `/xlplugins` if you want pre-release testing builds (`v*-testing.*`).
+
 ## Companion Plugin: VisiGate (Optional)
 
-**VisiGate** is a separate standalone companion plugin (maintained in its own repository) that links with **VisiBiS** over Dalamud IPC:
+**[VisiGate](https://github.com/schallblick/VisiGate)** is a separate standalone companion plugin hosted in the same custom Dalamud repository above, linked with **VisiBiS** over Dalamud IPC:
 
 - Provides a one-stop **Roulette & Endgame Unlock Checklist** (dungeons, trials, raids, prerequisite quest chains, questgiver teleport) plus **High-End Readiness & Learning iLvl** tracking.
 - Both plugins work independently, and each clearly displays an optional notice when the other isn't installed. When both are loaded in Dalamud, **VisiBiS** shows a live **VisiGate** readiness bar in `Next Upgrades` and feeds your upgrade roadmap to **VisiGate** for *"after buying these X upgrades you'll meet iLvl Y"* simulations.
@@ -49,15 +59,15 @@ An in-game **Final Fantasy XIV** [Dalamud](https://dalamud.dev/) plugin (API 15 
 Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/) and an installed XIVLauncher / Dalamud (`dev` hooks at `%APPDATA%\XIVLauncher\addon\Hooks\dev`).
 
 ### Branch & Folder Model
-- **`testing` branch** → Active development and in-game verification.
-- **`master` branch** → Verified, release-ready snapshots prepared for GitHub pushes/tags.
-- **`visibis.testing/`** (gitignored) → Stable local staging folder you add **once** in Dalamud for local testing.
-- **`visibis.release/`** (gitignored) → Clean release artifact output populated on promotion.
+- **`testing` branch** → Active development and pre-releases (`v1.0.1-testing.1`).
+- **`main` branch** → Verified, stable releases (`v1.0.0`, `v1.0.1`, …).
+- **`visibis.testing/`** (gitignored) → Local staging folder loaded via Dalamud Dev Plugin Locations (`visibis.testing\VisiBiS.dll`).
+- **`visibis.release/`** (gitignored) → Clean local release bundle populated on promotion.
 
 ### 1. One-Time Dalamud Setup
 1. Open `/xlsettings` in FFXIV → **Experimental** → **Dev Plugin Locations**.
-2. Add: `...\visibis\visibis.testing`
-3. Open `/xlplugins` → **Dev Tools** tab → enable **VisiBiS**.
+2. Click **Select Dev Plugin DLL** and choose: `...\visibis\visibis.testing\VisiBiS.dll` *(Dalamud requires the `.dll` path and automatically reads `VisiBiS.json` beside it)*.
+3. Save settings, then open `/xlplugins` → **Dev Tools** tab → enable **VisiBiS**.
 
 ### 2. Stage for Local Testing (after any change)
 ```powershell
@@ -71,6 +81,7 @@ Then reload **VisiBiS** in `/xlplugins` → **Dev Tools** to test in-game.
 # Stage clean release bundle into ./visibis.release/ only:
 .\scripts\promote-release.ps1
 
-# Or merge 'testing' -> 'master', create tag v1.0.0, and stage ./visibis.release/:
-.\scripts\promote-release.ps1 -MergeToMaster -TagVersion "1.0.0"
+# Or merge 'testing' -> 'main', create tag v1.0.0, and stage ./visibis.release/:
+.\scripts\promote-release.ps1 -MergeToMain -TagVersion "1.0.0"
+git push origin main --tags
 ```

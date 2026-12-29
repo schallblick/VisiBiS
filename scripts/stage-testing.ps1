@@ -39,21 +39,19 @@ try {
     }
 
     New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
-    Get-ChildItem -Path $stagingDir -Force | Remove-Item -Recurse -Force
 
-    # Copy core Dalamud plugin files (DLL, manifest, deps, optional PDB for debugging, and latest.zip)
-    $filesToCopy = @(
-        (Join-Path $binRoot "VisiBiS.dll"),
-        (Join-Path $binRoot "VisiBiS.json"),
-        (Join-Path $binRoot "VisiBiS.deps.json"),
-        (Join-Path $binRoot "VisiBiS.pdb"),
-        (Join-Path $packagedDir "latest.zip")
-    )
-
+    # Copy all compiled runtime files (DLLs, manifest JSON, deps.json, optional PDBs) plus latest.zip.
+    # Overwriting in-place works smoothly with Dalamud's hot-reloader when VisiBiS.dll is already loaded.
+    $filesToCopy = Get-ChildItem -Path $binRoot -File | Where-Object {
+        $_.Extension -in @(".dll", ".json", ".pdb")
+    }
     foreach ($file in $filesToCopy) {
-        if (Test-Path $file) {
-            Copy-Item -Path $file -Destination $stagingDir -Force
-        }
+        Copy-Item -Path $file.FullName -Destination $stagingDir -Force
+    }
+
+    $latestZip = Join-Path $packagedDir "latest.zip"
+    if (Test-Path $latestZip) {
+        Copy-Item -Path $latestZip -Destination $stagingDir -Force
     }
 
     # Record build metadata so you always know which branch/commit is loaded in-game
@@ -73,7 +71,8 @@ try {
     Write-Host ""
     Write-Host "Staged successfully to: $stagingDir" -ForegroundColor Green
     Get-ChildItem $stagingDir | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
-    Write-Host "In FFXIV: /xlsettings -> Experimental -> Dev Plugin Locations -> add '$stagingDir'" -ForegroundColor Yellow
+    $dllPath = Join-Path $stagingDir "VisiBiS.dll"
+    Write-Host "In FFXIV: /xlsettings -> Experimental -> Dev Plugin Locations -> Select '$dllPath'" -ForegroundColor Yellow
 }
 finally {
     Pop-Location

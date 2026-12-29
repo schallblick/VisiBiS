@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
     Promotes a verified VisiBiS build to ./visibis.release/ and optionally merges the
-    'testing' branch into 'master' (with an optional git tag) in preparation for GitHub push.
+    'testing' branch into 'main' (with an optional git tag) ready to push to GitHub.
 .EXAMPLE
     .\scripts\promote-release.ps1
     Builds & tests and writes the clean release artifacts to ./visibis.release/ without changing git branches.
 .EXAMPLE
-    .\scripts\promote-release.ps1 -MergeToMaster -TagVersion "1.0.0"
-    Verifies clean git tree, merges 'testing' -> 'master', tags 'v1.0.0', and populates ./visibis.release/.
+    .\scripts\promote-release.ps1 -MergeToMain -TagVersion "1.0.0"
+    Verifies clean git tree, merges 'testing' -> 'main', tags 'v1.0.0', and populates ./visibis.release/.
 #>
 [CmdletBinding()]
 param(
-    [switch]$MergeToMaster,
+    [Alias("MergeToMaster")]
+    [switch]$MergeToMain,
     [string]$TagVersion = ""
 )
 
@@ -23,10 +24,10 @@ $releaseDir = Join-Path $repoRoot "visibis.release"
 
 Push-Location $repoRoot
 try {
-    if ($MergeToMaster) {
+    if ($MergeToMain) {
         $status = git status --porcelain
         if ($status) {
-            throw "Working tree has uncommitted changes. Commit or stash on 'testing' before running -MergeToMaster."
+            throw "Working tree has uncommitted changes. Commit or stash on 'testing' before running -MergeToMain."
         }
 
         $currentBranch = (git rev-parse --abbrev-ref HEAD).Trim()
@@ -47,12 +48,12 @@ try {
         throw "Release build failed (exit code $LASTEXITCODE)."
     }
 
-    if ($MergeToMaster) {
-        Write-Host "==> Merging 'testing' -> 'master'..." -ForegroundColor Cyan
-        git checkout master
-        if ($LASTEXITCODE -ne 0) { throw "Failed to checkout master." }
+    if ($MergeToMain) {
+        Write-Host "==> Merging 'testing' -> 'main'..." -ForegroundColor Cyan
+        git checkout main
+        if ($LASTEXITCODE -ne 0) { throw "Failed to checkout main." }
 
-        git merge --no-ff testing -m "Release: promote verified testing build to master"
+        git merge --no-ff testing -m "release: promote verified testing build to main"
         if ($LASTEXITCODE -ne 0) { throw "Merge failed. Resolve conflicts before retrying." }
 
         if (-not [string]::IsNullOrWhiteSpace($TagVersion)) {
@@ -70,15 +71,12 @@ try {
     New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
     Get-ChildItem -Path $releaseDir -Force | Remove-Item -Recurse -Force
 
-    foreach ($file in @(
-        (Join-Path $binRoot "VisiBiS.dll"),
-        (Join-Path $binRoot "VisiBiS.json"),
-        (Join-Path $binRoot "VisiBiS.deps.json"),
-        (Join-Path $packagedDir "latest.zip")
-    )) {
-        if (Test-Path $file) {
-            Copy-Item -Path $file -Destination $releaseDir -Force
-        }
+    foreach ($file in (Get-ChildItem -Path $binRoot -File | Where-Object { $_.Extension -in @(".dll", ".json") })) {
+        Copy-Item -Path $file.FullName -Destination $releaseDir -Force
+    }
+    $latestZip = Join-Path $packagedDir "latest.zip"
+    if (Test-Path $latestZip) {
+        Copy-Item -Path $latestZip -Destination $releaseDir -Force
     }
 
     $branch = (git rev-parse --abbrev-ref HEAD 2>$null)
@@ -95,8 +93,8 @@ try {
     Write-Host ""
     Write-Host "Release artifacts ready in: $releaseDir" -ForegroundColor Green
     Get-ChildItem $releaseDir | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
-    if ($MergeToMaster) {
-        Write-Host "Ready to push to GitHub when you add a remote: git push origin master --tags" -ForegroundColor Yellow
+    if ($MergeToMain) {
+        Write-Host "Push to GitHub to trigger the automated Release workflow: git push origin main --tags" -ForegroundColor Yellow
         git checkout testing
     }
 }

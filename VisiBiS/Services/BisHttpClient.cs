@@ -25,7 +25,7 @@ public sealed class BisHttpClient : IDisposable
         };
 
         httpClient.DefaultRequestHeaders.UserAgent.Clear();
-        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"VisiBiS/{version} (FFXIV Dalamud Plugin; +https://github.com/visibis/visibis)");
+        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"VisiBiS/{version} (FFXIV Dalamud Plugin; +https://github.com/schallblick/VisiBiS)");
         httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("text/html", 0.9));
         httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*", 0.8));

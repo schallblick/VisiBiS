@@ -1,11 +1,11 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Authors>VisiBiS Contributors</Authors>
+    <Authors>schallblick</Authors>
     <Company></Company>
     <Version>1.0.0.0</Version>
     <Description>In-game Best-in-Slot (BiS) gearset browser for Final Fantasy XIV supporting The Balance, XIVGear, and Etro with live inventory tracking and materia summaries.</Description>
     <Copyright></Copyright>
-    <PackageProjectUrl>https://github.com/visibis/visibis</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/schallblick/VisiBiS</PackageProjectUrl>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Platforms>x64</Platforms>
     <Nullable>enable</Nullable>

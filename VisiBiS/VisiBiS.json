@@ -1,9 +1,9 @@
 {
-  "Author": "VisiBiS Contributors",
+  "Author": "schallblick",
   "Name": "VisiBiS",
   "InternalName": "VisiBiS",
   "Punchline": "Browse FFXIV Best-in-Slot gearsets, melds, and progress in-game.",
-  "Description": "VisiBiS fetches Best-in-Slot (BiS) gearsets for every combat job and raid tier from The Balance, XIVGear, and Etro, displaying items, melds, food, stats, and a materia shopping list in a clean in-game window with read-only inventory/equipped progress tracking.",
+  "Description": "VisiBiS fetches Best-in-Slot (BiS) gearsets for every combat job and raid tier from The Balance, XIVGear, and Etro, displaying items, slot-by-slot melds, food, stats, prioritized next upgrades, and an exportable materia shopping list with read-only inventory/equipped progress tracking.",
   "ApplicableVersion": "any",
   "Tags": [
     "bis",
@@ -24,6 +24,7 @@
   "LoadSync": false,
   "CanUnloadAsync": false,
   "LoadPriority": 0,
-  "RepoUrl": "https://github.com/visibis/visibis",
+  "IconUrl": "https://raw.githubusercontent.com/schallblick/VisiBiS/main/assets/icon.png",
+  "RepoUrl": "https://github.com/schallblick/VisiBiS",
   "AcceptsFeedback": true
 }
