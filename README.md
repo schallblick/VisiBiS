@@ -4,6 +4,9 @@
 
 An in-game **Final Fantasy XIV** [Dalamud](https://dalamud.dev/) plugin (API 15 / .NET 10) for browsing **Best-in-Slot (BiS)** gearsets across every combat job and tier in a clean, scannable ImGui window.
 
+> [!NOTE]
+> **AI-Built Project:** This project was conceived, directed, and tested by a human maintainer ([@schallblick](https://github.com/schallblick)), with the source code and documentation primarily written using AI coding agents. See [AI Disclosure](#ai-disclosure) below for details.
+
 ## Features
 
 - **All 21 Combat Jobs** grouped by role (Tanks, Healers, Melee DPS, Physical Ranged, Magical Ranged) with official FFXIV job icons and optional auto-detection of your currently equipped job.
@@ -85,3 +88,13 @@ Then reload **VisiBiS** in `/xlplugins` → **Dev Tools** to test in-game.
 .\scripts\promote-release.ps1 -MergeToMain -TagVersion "1.0.0"
 git push origin main --tags
 ```
+
+## AI Disclosure
+
+- **Direction & Verification (Human):** Product design, feature decisions, in-game testing, and final release ownership are handled by [@schallblick](https://github.com/schallblick).
+- **Implementation (AI):** The codebase, tests, and documentation were largely generated and iterated on using AI coding agents under human guidance.
+- **Accountability:** This notice is provided for transparency of origin, not as a liability waiver. The maintainer remains accountable for the project and welcomes code reviews, bug reports, issues, and pull requests.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
