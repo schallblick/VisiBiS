@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using VisiBiS.Models;
 using VisiBiS.Services;
 using Xunit;
@@ -460,5 +463,68 @@ public sealed class ParserTests
 
         var links = BisLinkParser.ExtractAllLinks(html);
         Assert.Equal([1, null], links.Select(l => l.OnlySetIndex));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\npartial")]
+    public async Task BisHttpClient_ReportsStalledServerAsTimeout(string partialResponse)
+    {
+        using var server = new StallingServer(partialResponse);
+        using var client = new BisHttpClient(timeout: TimeSpan.FromMilliseconds(300));
+
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            client.GetStringAsync(server.Url, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\npartial")]
+    public async Task BisHttpClient_ReportsCallerCancellationAsCancellation(string partialResponse)
+    {
+        using var server = new StallingServer(partialResponse);
+        using var client = new BisHttpClient(timeout: TimeSpan.FromSeconds(30));
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.GetStringAsync(server.Url, cts.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    public async Task BisHttpClient_ReturnsContentFromRespondingServer()
+    {
+        using var server = new StallingServer("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
+        using var client = new BisHttpClient();
+
+        Assert.Equal("ok", await client.GetStringAsync(server.Url, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    /// <summary>Local server that sends a fixed response and then keeps the connection open without sending more.</summary>
+    private sealed class StallingServer : IDisposable
+    {
+        private readonly TcpListener listener = new(IPAddress.Loopback, 0);
+        private TcpClient? connection;
+
+        public StallingServer(string response)
+        {
+            listener.Start();
+            _ = ServeAsync(response);
+        }
+
+        public string Url => $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/";
+
+        public void Dispose()
+        {
+            connection?.Dispose();
+            listener.Dispose();
+        }
+
+        private async Task ServeAsync(string response)
+        {
+            connection = await listener.AcceptTcpClientAsync();
+            var stream = connection.GetStream();
+            _ = await stream.ReadAsync(new byte[4096]);
+            await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
+        }
     }
 }

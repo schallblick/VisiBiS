@@ -8,12 +8,17 @@ namespace VisiBiS.Services;
 /// </summary>
 public sealed class BisHttpClient : IDisposable
 {
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(15);
+
     private readonly HttpClient httpClient;
+    private readonly TimeSpan timeout;
     private readonly SemaphoreSlim concurrencyGate = new(3, 3);
     private bool disposed;
 
-    public BisHttpClient(string version = "1.0.0")
+    public BisHttpClient(string version = "1.0.0", TimeSpan? timeout = null)
     {
+        this.timeout = timeout ?? DefaultTimeout;
+
         var handler = new HttpClientHandler
         {
             AutomaticDecompression = DecompressionMethods.All,
@@ -21,7 +26,9 @@ public sealed class BisHttpClient : IDisposable
 
         httpClient = new HttpClient(handler)
         {
-            Timeout = TimeSpan.FromSeconds(15),
+            // HttpClient.Timeout would not cover the body, and it reports a timeout as a cancellation.
+            // GetStringAsync enforces the limit instead.
+            Timeout = Timeout.InfiniteTimeSpan,
         };
 
         httpClient.DefaultRequestHeaders.UserAgent.Clear();
@@ -31,6 +38,8 @@ public sealed class BisHttpClient : IDisposable
         httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*", 0.8));
     }
 
+    /// <exception cref="TimeoutException">The server took too long to respond or to send the content.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public async Task<string> GetStringAsync(string url, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -38,12 +47,23 @@ public sealed class BisHttpClient : IDisposable
         await concurrencyGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(timeout);
+
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token)
                 .ConfigureAwait(false);
 
             response.EnsureSuccessStatusCode();
-            return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+            // The body gets its own time limit so a slow but working download isn't cut off early.
+            timeoutCts.CancelAfter(timeout);
+            return await response.Content.ReadAsStringAsync(timeoutCts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException(
+                $"{new Uri(url).Host} did not respond within {timeout.TotalSeconds:0.#} seconds. Please try again.", ex);
         }
         finally
         {

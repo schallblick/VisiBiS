@@ -2355,7 +2355,7 @@ public sealed class MainWindow : Window, IDisposable
                 if (autoPick != null)
                     SelectCatalogEntry(autoPick, forceRefresh);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 // Superseded by newer selection
             }
@@ -2409,7 +2409,7 @@ public sealed class MainWindow : Window, IDisposable
 
                 SyncActiveSetToIpc();
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 // Superseded by newer selection
             }

@@ -21,6 +21,7 @@
     <Compile Include="..\VisiBiS\Models\BisModels.cs" Link="Models\BisModels.cs" />
     <Compile Include="..\VisiBiS\Models\InventoryStatus.cs" Link="Models\InventoryStatus.cs" />
     <Compile Include="..\VisiBiS\Models\UpgradeModels.cs" Link="Models\UpgradeModels.cs" />
+    <Compile Include="..\VisiBiS\Services\BisHttpClient.cs" Link="Services\BisHttpClient.cs" />
     <Compile Include="..\VisiBiS\Services\ShopCurrencyResolver.cs" Link="Services\ShopCurrencyResolver.cs" />
     <Compile Include="..\VisiBiS\Services\BisLinkParser.cs" Link="Services\BisLinkParser.cs" />
     <Compile Include="..\VisiBiS\Services\XivGearParser.cs" Link="Services\XivGearParser.cs" />
