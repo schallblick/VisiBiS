@@ -1,6 +1,6 @@
 # VisiBiS — Project Agent Guidelines
 
-> **Branch notice for agents:** The authoritative, up-to-date `AGENTS.md` and `HANDOFF.md` live on the **`testing`** branch (`origin/testing`). Always switch to and pull `testing` before starting work—`main` only holds promoted releases and may lag behind.
+> **Branch notice for agents:** The authoritative, up-to-date `AGENTS.md` lives on the **`testing`** branch (`origin/testing`). Always switch to and pull `testing` before starting work—`main` only holds promoted releases and may lag behind. `HANDOFF.md` and `PLAN.md` are local-only notes and may be missing from a fresh clone.
 
 ## Architecture
 
@@ -74,7 +74,7 @@ dotnet build VisiBiS/VisiBiS.csproj -c Release -p:Platform=x64 "-p:DalamudLibPat
 ## Conventions
 
 - **Branch & staging workflow:**
-  - Always work on the `testing` branch unless explicitly asked otherwise. Keep `AGENTS.md` and `HANDOFF.md` updated on `testing` (do not assume `main` has the latest handoff/guidelines).
+  - Always work on the `testing` branch unless explicitly asked otherwise. Keep `AGENTS.md` updated on `testing` (do not assume `main` has the latest guidelines), and keep the local-only `HANDOFF.md` current without committing it.
   - Run `.\scripts\stage-testing.ps1` after every code change so `./visibis.testing/VisiBiS.dll` stays updated for in-game testing (Dalamud Dev Plugin Locations must point to the `.dll` file, not the folder).
   - Only run `.\scripts\promote-release.ps1 -MergeToMain`, commit, merge, tag, or push after explicit user approval.
   - Public testing builds use prerelease tags (`v1.x.y-testing.N`); stable releases use semver tags (`v1.x.y`) on `main`.
