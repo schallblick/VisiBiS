@@ -1,5 +1,7 @@
 # VisiBiS — Project Agent Guidelines
 
+> **Branch notice for agents:** The authoritative, up-to-date `AGENTS.md` and `HANDOFF.md` live on the **`testing`** branch (`origin/testing`). Always switch to and pull `testing` before starting work—`main` only holds promoted releases and may lag behind.
+
 ## Local Testing & Release Workflow
 - **Active development branch:** Always work on the `testing` branch unless explicitly asked otherwise.
 - **After every code change:** Run `.\scripts\stage-testing.ps1` before finishing. This runs the full `VisiBiS.Tests` suite, builds `Release|x64`, and refreshes `./visibis.testing/` (Dalamud loads `./visibis.testing/VisiBiS.dll` via Dev Plugin Locations).
