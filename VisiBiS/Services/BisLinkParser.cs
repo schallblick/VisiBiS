@@ -106,15 +106,39 @@ public static partial class BisLinkParser
 
     private static BisLinkReference? ParseXivGearAppUri(Uri uri, string originalUrl)
     {
+        // Supports (each optionally prefixed with "embed" and with an onlySetIndex parameter):
+        //   https://xivgear.app/?page=bis|war|current
+        //   https://xivgear.app/bis/war/current
+        //   https://xivgear.app/#/bis/war/current
         var query = ParseQueryString(uri.Query);
-        if (!query.TryGetValue("page", out var pageValue) || string.IsNullOrWhiteSpace(pageValue))
-            return null;
+        string[] parts;
+        if (query.TryGetValue("page", out var pageValue) && !string.IsNullOrWhiteSpace(pageValue))
+        {
+            parts = pageValue.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+        else if (uri.Fragment.StartsWith("#/", StringComparison.Ordinal))
+        {
+            var route = uri.Fragment[1..];
+            var queryStart = route.IndexOf('?');
+            if (queryStart >= 0)
+            {
+                foreach (var (key, value) in ParseQueryString(route[queryStart..]))
+                    query.TryAdd(key, value);
+
+                route = route[..queryStart];
+            }
+
+            parts = SplitRoute(route);
+        }
+        else
+        {
+            parts = SplitRoute(uri.AbsolutePath);
+        }
 
         int? onlySetIndex = null;
         if (query.TryGetValue("onlySetIndex", out var idxStr) && int.TryParse(idxStr, out var idx) && idx >= 0)
             onlySetIndex = idx;
 
-        var parts = pageValue.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (parts.Length < 2)
             return null;
 
@@ -144,6 +168,9 @@ public static partial class BisLinkParser
 
         return null;
     }
+
+    private static string[] SplitRoute(string route) =>
+        Uri.UnescapeDataString(route).Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private static BisLinkReference? ParseEtroUri(Uri uri, string originalUrl)
     {

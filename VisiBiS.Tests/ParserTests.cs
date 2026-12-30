@@ -399,4 +399,66 @@ public sealed class ParserTests
         var tomestones = new Dictionary<uint, uint> { [1] = 28, [2] = 48, [3] = 49 };
         Assert.Equal(expectedItemId, ShopCurrencyResolver.Resolve(useCurrencyType, rawCostId, tomestones));
     }
+
+    [Theory]
+    [InlineData("https://xivgear.app/?page=bis|war|current", null)]
+    [InlineData("https://xivgear.app/?page=bis%7Cwar%7Ccurrent&onlySetIndex=3", 3)]
+    [InlineData("https://xivgear.app/bis/war/current", null)]
+    [InlineData("https://xivgear.app/bis/war/current/", null)]
+    [InlineData("https://xivgear.app/bis/war/current?onlySetIndex=3", 3)]
+    [InlineData("https://xivgear.app/embed/bis/war/current", null)]
+    [InlineData("https://xivgear.app/embed/bis/war/current?onlySetIndex=3", 3)]
+    [InlineData("https://xivgear.app/#/bis/war/current", null)]
+    [InlineData("https://xivgear.app/#/embed/bis/war/current?onlySetIndex=3", 3)]
+    [InlineData("https://xivgear.app/?onlySetIndex=3#/bis/war/current", 3)]
+    public void BisLinkParser_ParsesAllXivGearUrlFormatsToTheSameKey(string url, int? expectedSetIndex)
+    {
+        var parsed = BisLinkParser.TryParseUrl(url);
+
+        Assert.NotNull(parsed);
+        Assert.Equal(BisLinkProvider.XivGearStaticPath, parsed.Provider);
+        Assert.Equal("war/current", parsed.Identifier);
+        Assert.Equal(expectedSetIndex, parsed.OnlySetIndex);
+
+        var canonical = BisLinkParser.TryParseUrl(BisLinkParser.BuildBrowserUrl(parsed));
+        Assert.Equal(BisLinkParser.GetDeduplicationKey(canonical!), BisLinkParser.GetDeduplicationKey(parsed));
+    }
+
+    [Theory]
+    [InlineData("https://xivgear.app/sl/08698620-8f30-42df-b4c8-df525fe78a95")]
+    [InlineData("https://xivgear.app/embed/sl/08698620-8f30-42df-b4c8-df525fe78a95")]
+    [InlineData("https://xivgear.app/#/sl/08698620-8f30-42df-b4c8-df525fe78a95")]
+    public void BisLinkParser_ParsesXivGearShortlinkRoutes(string url)
+    {
+        var parsed = BisLinkParser.TryParseUrl(url);
+
+        Assert.NotNull(parsed);
+        Assert.Equal(BisLinkProvider.XivGearShortlink, parsed.Provider);
+        Assert.Equal("08698620-8f30-42df-b4c8-df525fe78a95", parsed.Identifier);
+    }
+
+    [Theory]
+    [InlineData("https://xivgear.app/")]
+    [InlineData("https://xivgear.app/?page=bis")]
+    [InlineData("https://xivgear.app/bis")]
+    [InlineData("https://xivgear.app/bis/war")]
+    [InlineData("https://xivgear.app/#/bis")]
+    [InlineData("https://xivgear.app/embed/bis")]
+    [InlineData("https://xivgear.app/math/war/current")]
+    public void BisLinkParser_IgnoresXivGearLinksWithoutASheet(string url) =>
+        Assert.Null(BisLinkParser.TryParseUrl(url));
+
+    [Fact]
+    public void BisLinkParser_DeduplicatesOldAndNewXivGearFormats()
+    {
+        const string html = """
+            <a href="https://xivgear.app/?page=bis%7Cwar%7Ccurrent&amp;onlySetIndex=1">Old</a>
+            <iframe src="https://xivgear.app/embed/bis/war/current?onlySetIndex=1"></iframe>
+            <a href="https://xivgear.app/#/bis/war/current">Whole sheet</a>
+            <a href="https://xivgear.app/bis/war/current">Whole sheet</a>
+            """;
+
+        var links = BisLinkParser.ExtractAllLinks(html);
+        Assert.Equal([1, null], links.Select(l => l.OnlySetIndex));
+    }
 }
