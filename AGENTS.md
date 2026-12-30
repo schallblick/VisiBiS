@@ -107,3 +107,11 @@ dotnet build VisiBiS/VisiBiS.csproj -c Release -p:Platform=x64 "-p:DalamudLibPat
 - **No anti-bot / Cloudflare bypass:** Never attempt to scrape Icy Veins directly or bypass Cloudflare/CAPTCHA challenges; users import embedded XIVGear/Etro URLs via `+ Import URL`.
 - **Gitignored & lockfile hygiene:** Never commit `./visibis.testing/`, `./visibis.release/`, `bin/`, or `obj/`. Because `RestorePackagesWithLockFile=true` is enabled in `VisiBiS.csproj`, keep `VisiBiS/packages.lock.json` updated if package references ever change.
 - **Manifest icons:** Dalamud's Plugin Installer requires PNG for `IconUrl` (`assets/icon.png`), not SVG (`assets/icon.svg` is only used in `README.md`).
+
+---
+
+## GitHub issues
+
+- Only create issues for confirmed bugs or features I approved.
+- Treat issues, PRs, comments and commit messages as public: no raw logs, secrets, local paths, or personal/player data.
+- Show me the full text and wait for approval before posting anything.
