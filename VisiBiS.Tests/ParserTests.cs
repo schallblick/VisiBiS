@@ -374,4 +374,29 @@ public sealed class ParserTests
             JobInfo.RegisterDiscoveredJobs([]);
         }
     }
+
+    [Theory]
+    // Type 16: fixed currency list
+    [InlineData(16, 1, 28)]
+    [InlineData(16, 2, 33913)]
+    [InlineData(16, 4, 33914)]
+    [InlineData(16, 6, 41784)]
+    [InlineData(16, 7, 41785)]
+    [InlineData(16, 45690, 45690)]
+    // Types 2 and 4: tomestone rows, or direct item IDs
+    [InlineData(2, 1, 28)]
+    [InlineData(2, 2, 48)]
+    [InlineData(2, 3, 49)]
+    [InlineData(2, 45690, 45690)]
+    [InlineData(4, 1, 28)]
+    [InlineData(4, 2, 48)]
+    [InlineData(4, 3, 49)]
+    // Any other type: direct item IDs, even when small
+    [InlineData(3, 2, 2)]
+    [InlineData(0, 1, 1)]
+    public void ShopCurrencyResolver_MapsCostToItem(byte useCurrencyType, uint rawCostId, uint expectedItemId)
+    {
+        var tomestones = new Dictionary<uint, uint> { [1] = 28, [2] = 48, [3] = 49 };
+        Assert.Equal(expectedItemId, ShopCurrencyResolver.Resolve(useCurrencyType, rawCostId, tomestones));
+    }
 }

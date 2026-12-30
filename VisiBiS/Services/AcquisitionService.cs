@@ -566,7 +566,7 @@ public sealed partial class AcquisitionService
                         if (cost.ItemCost.RowId == 0 || cost.CurrencyCost == 0)
                             continue;
 
-                        var resolvedCostItemId = ResolveShopCurrencyItemId(shop.UseCurrencyType, cost.ItemCost.RowId, tomestoneCurrencyToItem);
+                        var resolvedCostItemId = ShopCurrencyResolver.Resolve(shop.UseCurrencyType, cost.ItemCost.RowId, tomestoneCurrencyToItem);
                         costs.Add(new RawCost(resolvedCostItemId, cost.CurrencyCost));
                     }
 
@@ -618,19 +618,6 @@ public sealed partial class AcquisitionService
             offersByItem.Count,
             shopNpcMap.Count,
             craftMap.Count);
-    }
-
-    private static uint ResolveShopCurrencyItemId(
-        byte useCurrencyType,
-        uint rawItemCostId,
-        Dictionary<uint, uint> tomestoneCurrencyToItem)
-    {
-        // SpecialShop UseCurrencyType == 16 uses Tomestones RowId (1=Poetics, 2=Uncapped, 3=Capped)
-        // in ItemCost for tomestone entries instead of the direct Item RowId.
-        if (useCurrencyType == 16 && tomestoneCurrencyToItem.TryGetValue(rawItemCostId, out var tomeItemId))
-            return tomeItemId;
-
-        return rawItemCostId;
     }
 
     private static void CollectSpecialShopIds(
