@@ -37,7 +37,7 @@ try {
     }
 
     Write-Host "==> [1/3] Running full test suite (Release|x64)..." -ForegroundColor Cyan
-    dotnet test $testsProj -c Release -p:Platform=x64
+    dotnet test --project $testsProj -c Release -p:Platform=x64
     if ($LASTEXITCODE -ne 0) {
         throw "Unit tests failed (exit code $LASTEXITCODE). Release promotion aborted."
     }

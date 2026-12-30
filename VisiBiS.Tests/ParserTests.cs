@@ -474,7 +474,8 @@ public sealed class ParserTests
         using var client = new BisHttpClient(timeout: TimeSpan.FromMilliseconds(300));
 
         await Assert.ThrowsAsync<TimeoutException>(() =>
-            client.GetStringAsync(server.Url, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)));
+            client.GetStringAsync(server.Url, TestContext.Current.CancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -487,7 +488,8 @@ public sealed class ParserTests
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.GetStringAsync(server.Url, cts.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+            client.GetStringAsync(server.Url, cts.Token)
+                .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -496,7 +498,8 @@ public sealed class ParserTests
         using var server = new StallingServer("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
         using var client = new BisHttpClient();
 
-        Assert.Equal("ok", await client.GetStringAsync(server.Url, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Equal("ok", await client.GetStringAsync(server.Url, TestContext.Current.CancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Local server that sends a fixed response and then keeps the connection open without sending more.</summary>

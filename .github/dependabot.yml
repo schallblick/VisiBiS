@@ -1,0 +1,30 @@
+# Dependabot reads this file from the default branch (main) and opens its pull requests against testing.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: testing
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: nuget
+    directories:
+      - /VisiBiS
+      - /VisiBiS.Tests
+    target-branch: testing
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      test-packages:
+        patterns: ["xunit*"]

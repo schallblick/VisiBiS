@@ -19,7 +19,7 @@ $stagingDir = Join-Path $repoRoot "visibis.testing"
 Push-Location $repoRoot
 try {
     Write-Host "==> [1/3] Running VisiBiS unit tests..." -ForegroundColor Cyan
-    dotnet test $testsProj -c $Configuration -p:Platform=x64
+    dotnet test --project $testsProj -c $Configuration -p:Platform=x64
     if ($LASTEXITCODE -ne 0) {
         throw "Unit tests failed (exit code $LASTEXITCODE). Aborting staging."
     }

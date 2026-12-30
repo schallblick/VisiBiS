@@ -37,12 +37,13 @@ Solution: `VisiBiS.sln` (`Debug|x64`, `Release|x64`), targeting **`net10.0-windo
   - **UI (`VisiBiS/Windows/`):**
     - `MainWindow.cs` — ImGui browser with top toolbar, collapsible `+ Import URL` panel, job/tier sidebar, set tabs (`Evolved`/`Reborn` filterable), memoized per-frame `ActiveSetViewModel` (`ViewModelCacheKey`), and 4 sub-tabs: `Gear & Melds`, `Next Upgrades`, `Step-by-Step Meld Guide`, and `Shopping List & Export`.
     - `ConfigWindow.cs` — Settings window for default source, job auto-select, archived tiers, read-only tracking, display options, cache TTL/clear, and imported link management.
-- **`VisiBiS.Tests/`** — xUnit test project (`VisiBiS.Tests.csproj`, `ParserTests.cs`). Compiles pure model and parser `.cs` files directly via `<Compile Include="..\VisiBiS\..." />` so tests run cleanly without Dalamud/FFXIV runtime assemblies.
+- **`VisiBiS.Tests/`** — xUnit v3 test project on Microsoft.Testing.Platform (runner set in `global.json`; `VisiBiS.Tests.csproj`, `ParserTests.cs`). Compiles pure model and parser `.cs` files directly via `<Compile Include="..\VisiBiS\..." />` so tests run cleanly without Dalamud/FFXIV runtime assemblies.
 - **Automation & Distribution:**
   - `scripts/stage-testing.ps1` — Runs `VisiBiS.Tests`, builds `Release|x64`, copies `.dll`/`.json`/`.pdb`/`latest.zip` + `BUILD_INFO.txt` into `./visibis.testing/`.
   - `scripts/promote-release.ps1` — Runs tests + `Release|x64` build, populates `./visibis.release/`, and optionally (`-MergeToMain -TagVersion`) merges `testing` → `main` (`--no-ff`) and creates annotated tag `v<ver>`.
   - `.github/workflows/ci.yml` — Runs on pushes/PRs to `main` and `testing`: `dotnet test`, downloads Dalamud release assemblies from `https://kamori.goats.dev/Dalamud/Release/VersionInfo?track=release`, and builds `VisiBiS.csproj` with `-p:DalamudLibPath=...`.
   - `.github/workflows/release.yml` — Runs on `v*` tags (or `workflow_dispatch`): runs tests, builds & packages `latest.zip` + `VisiBiS.json`, and publishes a GitHub Release (tags matching `-(testing|alpha|beta|rc)` are marked prerelease).
+  - `.github/dependabot.yml` — Weekly GitHub Actions and NuGet update PRs against `testing` (read from `main`).
   - Companion custom plugin repo (`schallblick/DalamudPlugins`) aggregates GitHub Releases into `pluginmaster.json`.
 
 ---
@@ -51,7 +52,7 @@ Solution: `VisiBiS.sln` (`Debug|x64`, `Release|x64`), targeting **`net10.0-windo
 
 ```powershell
 # Smallest-proof check: run unit tests only (no Dalamud installation required)
-dotnet test VisiBiS.Tests/VisiBiS.Tests.csproj -c Release -p:Platform=x64
+dotnet test --project VisiBiS.Tests/VisiBiS.Tests.csproj -c Release -p:Platform=x64
 
 # Build plugin only (uses local %APPDATA%\XIVLauncher\addon\Hooks\dev via Dalamud.NET.Sdk)
 dotnet build VisiBiS/VisiBiS.csproj -c Release -p:Platform=x64
@@ -107,6 +108,10 @@ dotnet build VisiBiS/VisiBiS.csproj -c Release -p:Platform=x64 "-p:DalamudLibPat
 - **Off-main-thread I/O & indexing:** All HTTP requests (`BisHttpClient`/`BisCatalogService`), disk cache pruning (`DiskCacheService.PruneStaleAsync`), and Lumina vendor/recipe indexing (`AcquisitionService.EnsureIndexedAsync`) must stay off `IFramework.Update` / `UiBuilder.Draw`. Conversely, Dalamud game-state services (`IGameInventory`, `IPlayerState`, `IGameGui`, `Telepo`) must only be read/invoked on the framework thread.
 - **No anti-bot / Cloudflare bypass:** Never attempt to scrape Icy Veins directly or bypass Cloudflare/CAPTCHA challenges; users import embedded XIVGear/Etro URLs via `+ Import URL`.
 - **Gitignored & lockfile hygiene:** Never commit `./visibis.testing/`, `./visibis.release/`, `bin/`, or `obj/`. Because `RestorePackagesWithLockFile=true` is enabled in `VisiBiS.csproj`, keep `VisiBiS/packages.lock.json` updated if package references ever change.
+- **Keep tools current:** Use supported, up-to-date versions of GitHub Actions, NuGet packages, SDKs and runtimes.
+  - Check when starting work on dependencies or workflows, before every release, and whenever a build or CI run shows a deprecation warning: `dotnet list <project> package --outdated`, `--deprecated` and `--vulnerable`, plus the latest release of each action.
+  - Read the release notes for breaking changes, then test: `stage-testing.ps1` with no new warnings, then a green CI run without deprecation annotations. Never merge an update only because it is newer.
+  - `Dalamud.NET.Sdk` follows the Dalamud API that is live in the game, not the newest package.
 - **Manifest icons:** Dalamud's Plugin Installer requires PNG for `IconUrl` (`assets/icon.png`), not SVG (`assets/icon.svg` is only used in `README.md`).
 
 ---
