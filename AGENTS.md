@@ -17,15 +17,16 @@ Solution: `VisiBiS.sln` (`Debug|x64`, `Release|x64`), targeting **`net10.0-windo
     - `InventoryStatus.cs` — `ItemOwnershipState`, `MeldSlotMatchState`, `MeldSlotDetail`, `ItemOwnershipResult`, `ShoppingListScope`.
     - `UpgradeModels.cs` — `AcquisitionKind`, `CurrencyCostEntry`, `VendorLocationInfo`, `ItemAcquisitionInfo`, `DetectedSlotGear`, `UpgradeRecommendation`.
   - **Pure Services (unit-tested directly by `VisiBiS.Tests`):**
-    - `BisLinkParser.cs` — Extracts/normalizes XIVGear (`xivgear.app`, `staticbis.xivgear.app`, `api.xivgear.app`) and Etro (`etro.gg`) links.
+    - `BisLinkParser.cs` — Extracts/normalizes XIVGear (`xivgear.app`, `staticbis.xivgear.app`, `api.xivgear.app`) and Etro (`etro.gg`) links, including XIVGear's `?page=`, path (`/bis/...`) and `#/bis/...` forms.
     - `BalanceScraper.cs` — Parses `thebalanceffxiv.com/jobs/{role}/{job}/best-in-slot/` HTML into tiered `BisCatalogEntry` items.
     - `XivGearParser.cs` — Parses `staticbis.xivgear.app/_index.json` trees and `fulldata`/`shortlink`/`staticbis` sheet JSON (including `relicStats`/`customStats`/`editedStats`, `CombatModeKind`, and GCD/stat computation).
     - `EtroParser.cs` — Parses `etro.gg/api/gearsets/{id}/` and `/api/food/{id}/` JSON (including `L`/`R` ring-suffixed materia keys).
+    - `BisHttpClient.cs` — Polite `HttpClient` (`SemaphoreSlim(3, 3)` concurrency cap, custom `VisiBiS/{ver}` User-Agent). Allows 15s for the headers and 15s for the body, then throws `TimeoutException`; `OperationCanceledException` only means the caller cancelled.
+    - `ShopCurrencyResolver.cs` — Maps `SpecialShop` cost values to item IDs per `UseCurrencyType` (tomestones, scrips, direct items).
     - `MeldSlotEvaluator.cs` — Slot-by-slot meld matcher (unordered guaranteed slots `1..N`, strict positional overmelds `N+1..5`).
     - `ShoppingListExporter.cs` — Exports materia lists to Teamcraft import URL, plain text, simple `Nx Name`, CSV, JSON, and `Dictionary<uint, uint>`.
     - `UpgradePriorityCalculator.cs` — Ranks missing BiS slots by slot stat-budget weight × iLvl delta + affordability, deferring long-term Relics (`IsLongTermRelic`) behind immediate upgrades.
   - **Runtime / Dalamud-Integrated Services:**
-    - `BisHttpClient.cs` — Polite `HttpClient` (`Timeout = 15s`, `SemaphoreSlim(3, 3)` concurrency cap, custom `VisiBiS/{ver}` User-Agent).
     - `DiskCacheService.cs` — SHA-256 keyed JSON envelope disk cache under `<pluginConfigDir>/cache/` with stale-cache fallback and 14-day async pruning.
     - `BisCatalogService.cs` — Async catalog/sheet loader orchestrating memory cache + `DiskCacheService` + `BisHttpClient` across The Balance, XIVGear Static CDN, XIVGear Shortlinks, Etro, and `CustomImported`.
     - `GameDataService.cs` — Thread-safe Lumina lookup (`Item`, `Materia`, `ClassJob`, `ClassJobCategory`), dynamic combat job discovery, dynamic reflection-cached `ClassJobCategory` equip checks, and general Roman numeral materia formatting.
@@ -36,7 +37,7 @@ Solution: `VisiBiS.sln` (`Debug|x64`, `Release|x64`), targeting **`net10.0-windo
   - **UI (`VisiBiS/Windows/`):**
     - `MainWindow.cs` — ImGui browser with top toolbar, collapsible `+ Import URL` panel, job/tier sidebar, set tabs (`Evolved`/`Reborn` filterable), memoized per-frame `ActiveSetViewModel` (`ViewModelCacheKey`), and 4 sub-tabs: `Gear & Melds`, `Next Upgrades`, `Step-by-Step Meld Guide`, and `Shopping List & Export`.
     - `ConfigWindow.cs` — Settings window for default source, job auto-select, archived tiers, read-only tracking, display options, cache TTL/clear, and imported link management.
-- **`VisiBiS.Tests/`** — xUnit test project (`VisiBiS.Tests.csproj`, `ParserTests.cs`, 14 tests). Compiles pure model and parser `.cs` files directly via `<Compile Include="..\VisiBiS\..." />` so tests run cleanly without Dalamud/FFXIV runtime assemblies.
+- **`VisiBiS.Tests/`** — xUnit test project (`VisiBiS.Tests.csproj`, `ParserTests.cs`). Compiles pure model and parser `.cs` files directly via `<Compile Include="..\VisiBiS\..." />` so tests run cleanly without Dalamud/FFXIV runtime assemblies.
 - **Automation & Distribution:**
   - `scripts/stage-testing.ps1` — Runs `VisiBiS.Tests`, builds `Release|x64`, copies `.dll`/`.json`/`.pdb`/`latest.zip` + `BUILD_INFO.txt` into `./visibis.testing/`.
   - `scripts/promote-release.ps1` — Runs tests + `Release|x64` build, populates `./visibis.release/`, and optionally (`-MergeToMain -TagVersion`) merges `testing` → `main` (`--no-ff`) and creates annotated tag `v<ver>`.
@@ -121,3 +122,4 @@ dotnet build VisiBiS/VisiBiS.csproj -c Release -p:Platform=x64 "-p:DalamudLibPat
 - Everything committed is public: no local paths, secrets, personal data or internal notes.
 - PLAN.md and HANDOFF.md are local only. Never commit them.
 - Use repo-relative paths in all files.
+- Use the GitHub noreply address as author and committer on every commit. Check `git config user.email` before committing, and never write a real address into a file, commit or tag.
