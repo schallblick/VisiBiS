@@ -8,3 +8,7 @@ TestResults/
 dist/
 visibis.testing/
 visibis.release/
+
+# Local planning notes
+PLAN.md
+HANDOFF.md
